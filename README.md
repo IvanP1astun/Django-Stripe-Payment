@@ -61,11 +61,15 @@ http://localhost:8000
 
 ### Запуск Docker
 
-# 1. Сборка и запуск
+## 1. Сборка и запуск
 ```
 docker-compose up --build
-docker-compose up -d --build
 ```
+
+# Работа в фоновом режиме
+```
+docker-compose up -d --build
+``` 
 
 # 2. Создание и выполнение миграций внутри контейнера
 ```
