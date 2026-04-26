@@ -1,0 +1,32 @@
+<html>
+  <head>
+    <title>Buy Item 1</title>
+  </head>
+  <body>
+    <h1>Item 1</h1>
+    <p>Description of Item 1</p>
+    <p>1111</p>
+    <button id="buy-button">Buy</button>
+    <script type="text/javascript">
+      var stripe = Stripe('pk_test_a9nwZVa5O7b0xz3lxl318KSU00x1L9ZWsF');
+      var buyButton = document.getElementById(buy-button');
+      buyButton.addEventListener('click', function() {
+        fetch('/buy/{{ item.id }}/', {method: 'GET'})
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(session) {
+                    return stripe.redirectToCheckout({sessionId: session.id});
+                })
+                .then(function(result) {
+                    if (result.error) {
+                        console.error(result.error.message);
+                    }
+                })
+                .catch(function(error) {
+                    console.error('Error:', error);
+                });
+      });
+    </script>
+  </body>
+</html>
