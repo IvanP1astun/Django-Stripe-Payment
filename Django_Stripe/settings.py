@@ -27,7 +27,7 @@ load_dotenv(BASE_DIR / '.env')
 # DEBUG включается переменной окружения (по умолчанию выключен).
 DEBUG = os.getenv('DEBUG', 'False').lower() in ('1', 'true', 'yes')
 
-        'NAME': os.getenv('DB_PATH', str(BASE_DIR / 'db.sqlite3')),
+# Небезопасного значения по умолчанию нет: в режиме DEBUG используется
 # заведомо тестовый ключ, иначе SECRET_KEY обязателен.
 SECRET_KEY = os.getenv('SECRET_KEY')
 if not SECRET_KEY:
