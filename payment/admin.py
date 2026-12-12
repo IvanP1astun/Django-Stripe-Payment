@@ -8,7 +8,7 @@ class ItemAdmin(admin.ModelAdmin):
     list_display = (
         'id',
         'name',
-        'price'
+        'display_price'
     )
     list_display_links = (
         'name',
@@ -23,7 +23,7 @@ class ItemAdmin(admin.ModelAdmin):
 class OrderAdmin(admin.ModelAdmin):
     list_display = (
         'id',
-        'get_display_total_price',
+        'display_total_price',
         'discount',
         'tax',
         'created_at'

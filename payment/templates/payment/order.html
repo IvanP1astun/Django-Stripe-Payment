@@ -32,7 +32,7 @@
         {% if order.discount %}
         <div class="discount">
             <strong>Discount:</strong> {{ order.discount.name }}
-            ({{ order.discount.percent_off }}% off)
+            ({{ order.discount.percent }}% off)
         </div>
         {% endif %}
         {% if order.tax %}

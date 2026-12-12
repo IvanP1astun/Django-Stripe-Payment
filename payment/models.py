@@ -1,3 +1,5 @@
+from decimal import ROUND_HALF_UP, Decimal
+
 import stripe
 
 from django.db import models
@@ -20,8 +22,10 @@ class Item(models.Model):
     def __str__(self):
         return self.name
 
-    def get_price(self):
+    def get_display_price(self):
         return f'{self.price / 100:.2f}'
+
+    get_price = get_display_price
 
 
 class Discount(models.Model):
@@ -44,13 +48,12 @@ class Discount(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
-        if not self.coupon_id:
+        if not self.coupon_id and self.percent:
             coupon_data = {
                 'name': self.name,
                 'duration': 'once',
             }
-            if self.percent:
-                coupon_data['percent_off'] = float(self.percent)
+            coupon_data['percent_off'] = float(self.percent)
             coupon = stripe.Coupon.create(**coupon_data)
             self.coupon_id = coupon.id
         super().save(*args, **kwargs)
@@ -102,12 +105,12 @@ class Order(models.Model):
         return f'Order #{self.id} - {self.items.count()} items'
 
     def get_total_price(self):
-        total = sum(item.price for item in self.items.all())
-        if self.discount and self.discount.percent_off:
-            total = total * (1 - float(self.discount.percent_off) / 100)
+        total = Decimal(sum(item.price for item in self.items.all()))
+        if self.discount and self.discount.percent:
+            total = total * (Decimal(100) - self.discount.percent) / 100
         if self.tax:
-            total = total * (1 + float(self.tax.percentage) / 100)
-        return int(total)
+            total = total * (Decimal(100) + self.tax.percentage) / 100
+        return int(total.quantize(Decimal('1'), rounding=ROUND_HALF_UP))
 
     def get_display_total_price(self):
         return f"{self.get_total_price() / 100:.2f}"

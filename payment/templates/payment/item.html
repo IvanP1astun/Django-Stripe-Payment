@@ -1,32 +1,31 @@
-<html>
-  <head>
-    <title>Buy Item 1</title>
-  </head>
-  <body>
-    <h1>Item 1</h1>
-    <p>Description of Item 1</p>
-    <p>1111</p>
-    <button id="buy-button">Buy</button>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Купить: {{ item.name }}</title>
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto;">
+    <h1>{{ item.name }}</h1>
+    <p>{{ item.description }}</p>
+    <p>Цена: ${{ item.get_display_price }}</p>
+    <button id="buy-button">Купить</button>
     <script type="text/javascript">
-      var stripe = Stripe('pk_test_a9nwZVa5O7b0xz3lxl318KSU00x1L9ZWsF');
-      var buyButton = document.getElementById(buy-button');
-      buyButton.addEventListener('click', function() {
-        fetch('/buy/{{ item.id }}/', {method: 'GET'})
-                .then(function(response) {
-                    return response.json();
-                })
-                .then(function(session) {
-                    return stripe.redirectToCheckout({sessionId: session.id});
-                })
-                .then(function(result) {
-                    if (result.error) {
-                        console.error(result.error.message);
-                    }
-                })
-                .catch(function(error) {
-                    console.error('Error:', error);
-                });
+      var stripe = Stripe('{{ stripe_public_key }}');
+      var buyButton = document.getElementById('buy-button');
+      buyButton.addEventListener('click', function () {
+        fetch('{% url "buy_item" item.id %}', {method: 'GET'})
+          .then(function (response) { return response.json(); })
+          .then(function (session) {
+            return stripe.redirectToCheckout({sessionId: session.id});
+          })
+          .then(function (result) {
+            if (result && result.error) {
+              console.error(result.error.message);
+            }
+          })
+          .catch(function (error) { console.error('Error:', error); });
       });
     </script>
-  </body>
+</body>
 </html>
